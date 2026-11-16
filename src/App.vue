@@ -182,16 +182,10 @@ async function save() {
       "SaveChest",
       JSON.parse(JSON.stringify(form)),
     );
-    if (!response?.Success)
-      return notify({
-        type: "vermelho",
-        title: "Atenção",
-        text: response?.Message || "Não foi possível salvar.",
-      });
+    if (!response) return;
 
-    upsertChest(response.Chest);
-    setForm(response.Chest);
-    notify({ type: "verde", title: "Tudo certo", text: response.Message });
+    upsertChest(response);
+    setForm(response);
   } finally {
     saving.value = false;
   }
@@ -317,6 +311,11 @@ onMounted(() =>
     groups: { variable: "groups", default: {} },
   }),
 );
+
+useNuiEvent("Notify", (payload) => {
+  const { Title, Message, Type } = payload ?? {};
+  if (Message) notify({ type: Type, title: Title, text: Message });
+});
 </script>
 
 <template>

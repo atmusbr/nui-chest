@@ -5,6 +5,18 @@
 import isBrowser from "@utils/isBrowser";
 
 if (import.meta.env.DEV && isBrowser()) {
+
+  const notifyResult = (success, message, result = success) => {
+    if (message) {
+      window.postMessage({
+        Action: "Notify",
+        Payload: { Title: success ? "Sucesso" : "Atenção", Message: message, Type: success ? "verde" : "amarelo" },
+      }, "*");
+    }
+
+    return result;
+  };
+
   const RESOURCE = "chest";
   const THEME_URL = "https://cdn.atmus.dev.br/theme.json";
   const BACKGROUND_URL = "https://cdn.atmus.dev.br/background-blur.jpg";
@@ -156,19 +168,15 @@ if (import.meta.env.DEV && isBrowser()) {
         Passports: body.Passports || [],
       };
       if (!saved.Coords)
-        return { Success: false, Message: "Selecione a localização do baú no mapa." };
+        return notifyResult(false, "Selecione a localização do baú no mapa.");
       if (!current && !saved.Name)
-        return { Success: false, Message: "Informe um nome para o baú." };
+        return notifyResult(false, "Informe um nome para o baú.");
 
       const index = chests.findIndex((chest) => chest.Id === saved.Id);
       if (index >= 0) chests.splice(index, 1, saved);
       else chests.push(saved);
       chests.sort((a, b) => a.Id - b.Id);
-      return {
-        Success: true,
-        Message: current ? "Baú atualizado." : "Baú criado.",
-        Chest: clone(saved),
-      };
+      return notifyResult(true, current ? "Baú atualizado." : "Baú criado.", clone(saved));
     },
     DeleteChest: ({ Id }) => {
       chests = chests.filter((chest) => chest.Id !== Id);
